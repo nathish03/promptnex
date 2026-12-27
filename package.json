@@ -1,0 +1,17 @@
+{
+  "name": "promptpro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PromptPro — Gen AI with Prompts – Better Prompts, Better Answers.",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:backend": "npm --prefix backend run build",
+    "build:frontend": "npm --prefix frontend run build",
+    "build": "npm run build:backend && npm run build:frontend"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "@modelcontextprotocol/sdk": "^1.32.3"
+  }
+}
