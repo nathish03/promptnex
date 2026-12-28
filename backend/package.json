@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-  "dev:backend": "tsx watch src/index.ts",
-  "build": "tsc",
-  "start": "node dist/index.js"
+    "dev:backend": "tsx watch src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
