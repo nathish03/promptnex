@@ -34,16 +34,57 @@ export const hostelFoodSchema = z.object({
   cookingFacilities: z.string().min(2, 'Available cooking facilities are required'),
 });
 
+export const aiCategorySchema = z.object({
+  goal: z.string().min(3, 'Goal is required'),
+  details: z.string().min(3, 'Details are required'),
+  audience: z.string().min(2, 'Audience is required'),
+  language: z.enum(['Tamil', 'English']),
+});
+
 export type ToolId =
   | 'exam-study-planner'
   | 'tamil-topic-explainer'
   | 'prompt-improver'
   | 'interview-partner'
-  | 'hostel-food-planner';
+  | 'hostel-food-planner'
+  | 'full-stack-ai'
+  | 'generative-ai'
+  | 'data-science'
+  | 'data-analytics'
+  | 'digital-marketing'
+  | 'business-analytics';
 
 export interface ToolPromptBundle {
   systemInstruction: string;
   userPrompt: string;
+}
+
+export function buildAiCategoryPrompt(
+  category: string,
+  input: z.infer<typeof aiCategorySchema>
+): ToolPromptBundle {
+  const languageRule =
+    input.language === 'Tamil'
+      ? 'Write the complete response in clear, natural Tamil script.'
+      : 'Write the complete response in clear English.';
+  return {
+    systemInstruction: `You are an expert ${category} advisor. ${languageRule} Return ONLY valid JSON. No markdown fences.`,
+    userPrompt: `Category: ${category}
+Goal: ${input.goal}
+Details / requirements: ${input.details}
+Target audience: ${input.audience}
+
+Produce practical, actionable guidance tailored to this category and audience. Return a JSON object with these fields:
+{
+  "title": "A concise response title",
+  "summary": "A brief overview",
+  "recommendations": ["Actionable recommendation"],
+  "implementationPlan": ["Concrete step"],
+  "deliverables": ["Expected deliverable"],
+  "risks": ["Relevant risk or limitation"],
+  "nextSteps": ["Immediate next action"]
+}`,
+  };
 }
 
 export function buildExamPlannerPrompt(input: z.infer<typeof examPlannerSchema>): ToolPromptBundle {

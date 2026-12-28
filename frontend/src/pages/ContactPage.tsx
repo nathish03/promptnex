@@ -15,8 +15,8 @@ const FAQS = [
     a: 'Copy backend/.env.example to backend/.env, paste your Gemini API key into GEMINI_API_KEY, and restart the backend server. Your key stays secure on the server side.',
   },
   {
-    q: 'Is Firebase Authentication required to use PromptPro?',
-    a: 'No. If Firebase credentials are configured in frontend/.env, PromptPro automatically uses Firebase Auth and Firestore. Otherwise, it runs in seamless Local Account Mode using browser storage.',
+    q: 'Is Firebase Authentication required to use PromptNax?',
+    a: 'No. If Firebase credentials are configured in frontend/.env, PromptNax automatically uses Firebase Auth and Firestore. Otherwise, it runs in seamless Local Account Mode using browser storage.',
   },
   {
     q: 'Can the Topic Explainer respond in Tamil and Tanglish?',
@@ -70,7 +70,7 @@ export const ContactPage: React.FC = () => {
           Get in Touch
         </div>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-          Contact <span className="gradient-text">PromptPro</span>
+          Contact <span className="gradient-text">PromptNax</span>
         </h1>
         <p className="text-sm sm:text-base text-slate-400">
           Have feedback, a new AI tool idea, or a setup question? Reach out anytime.
@@ -90,7 +90,7 @@ export const ContactPage: React.FC = () => {
               <div>
                 <p className="font-semibold">Message received!</p>
                 <p className="text-xs text-emerald-200/80 mt-0.5">
-                  Thank you for contacting PromptPro. We recorded your message locally (connect an email service like Resend/Nodemailer for production delivery).
+                  Thank you for contacting PromptNax. We recorded your message locally (connect an email service like Resend/Nodemailer for production delivery).
                 </p>
               </div>
             </div>

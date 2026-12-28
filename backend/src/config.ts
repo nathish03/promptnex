@@ -29,9 +29,13 @@ export const config = {
     process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
   ).trim(),
 
-  geminiImageModel: (
-    process.env.GEMINI_IMAGE_MODEL || 'gemini-nano-banana-3'
+  imageProvider: (process.env.IMAGE_PROVIDER || 'pollinations').trim(),
+
+  pollinationsApiUrl: (
+    process.env.POLLINATIONS_API_URL || 'https://image.pollinations.ai/prompt'
   ).trim(),
+
+  pollinationsApiKey: (process.env.POLLINATIONS_API_KEY || '').trim(),
 
   isGeminiConfigured:
     rawKey.length > 10 && !rawKey.includes('your_'),

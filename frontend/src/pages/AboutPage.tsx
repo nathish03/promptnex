@@ -8,7 +8,7 @@ export const AboutPage: React.FC = () => {
     {
       icon: Sparkles,
       title: 'Better Prompts, Better Answers',
-      desc: 'Great AI results start with structured instructions. PromptPro teaches and automates prompt engineering so anyone can get expert-level responses.',
+      desc: 'Great AI results start with structured instructions. PromptNax teaches and automates prompt engineering so anyone can get expert-level responses.',
       color: 'text-violet-300',
     },
     {
@@ -38,10 +38,10 @@ export const AboutPage: React.FC = () => {
           <BrandLogo size="lg" showTagline />
         </div>
         <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-          Empowering Smarter Thinking with <span className="gradient-text">PromptPro</span>
+          Empowering Smarter Thinking with <span className="gradient-text">PromptNax</span>
         </h1>
         <p className="text-base text-slate-300 leading-relaxed">
-          PromptPro is a modern generative AI workspace built to bridge the gap between raw ideas
+          PromptNax is a modern generative AI workspace built to bridge the gap between raw ideas
           and structured, reliable answers powered by Google Gemini AI.
         </p>
       </div>
@@ -67,7 +67,7 @@ export const AboutPage: React.FC = () => {
             <Cpu className="w-4 h-4" />
             Powered by Google Gemini AI
           </div>
-          <h2 className="text-2xl font-bold text-white">Ready to experience PromptPro?</h2>
+          <h2 className="text-2xl font-bold text-white">Ready to experience PromptNax?</h2>
           <p className="text-sm text-slate-400">
             Jump into the live AI chat workspace or explore all five specialized prompt tools.
           </p>

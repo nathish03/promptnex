@@ -25,6 +25,7 @@ import type {
   ToolId,
 } from '../types';
 import { MarkdownView } from './MarkdownView';
+import { TypingResponse } from './TypingResponse';
 
 interface ToolOutputViewProps {
   toolId: ToolId;
@@ -74,7 +75,7 @@ const SectionCard: React.FC<{
   </div>
 );
 
-export const ToolOutputView: React.FC<ToolOutputViewProps> = ({ toolId, data, rawText }) => {
+const ToolOutputContent: React.FC<ToolOutputViewProps> = ({ toolId, data, rawText }) => {
   if (!data && rawText) {
     return (
       <div className="glass-card rounded-2xl p-6">
@@ -561,4 +562,33 @@ export const ToolOutputView: React.FC<ToolOutputViewProps> = ({ toolId, data, ra
       </div>
     </div>
   );
+};
+
+export const ToolOutputView: React.FC<ToolOutputViewProps> = (props) => {
+  if (!props.data && props.rawText) {
+    return (
+      <div className="glass-card rounded-2xl p-6">
+        <TypingResponse
+          key={props.rawText}
+          text={props.rawText}
+          className="promptpro-markdown"
+          renderComplete={(text) => <MarkdownView content={text} />}
+        />
+      </div>
+    );
+  }
+
+  if (props.data) {
+    const previewText = JSON.stringify(props.data, null, 2);
+    return (
+      <TypingResponse
+        key={previewText}
+        text={previewText}
+        className="glass-card block rounded-2xl p-6 whitespace-pre-wrap break-words text-sm text-slate-100 font-sans"
+        renderComplete={() => <ToolOutputContent {...props} />}
+      />
+    );
+  }
+
+  return null;
 };

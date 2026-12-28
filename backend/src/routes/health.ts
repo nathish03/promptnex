@@ -6,7 +6,7 @@ export const healthRouter = Router();
 healthRouter.get('/', (_req, res) => {
   res.json({
     status: 'ok',
-    service: 'PromptPro API',
+    service: 'PromptNax API',
     geminiConfigured: config.isGeminiConfigured,
     model: config.geminiModel,
     timestamp: new Date().toISOString(),

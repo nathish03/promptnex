@@ -53,7 +53,7 @@ app.use('/api/image', apiLimiter, imageRoutes);
 
 app.get('/', (_req, res) => {
   res.json({
-    name: 'PromptPro API',
+    name: 'PromptNax API',
     tagline: 'Gen AI with Prompts – Better Prompts, Better Answers.',
     health: '/api/health',
     image: '/api/image/generate',
@@ -68,7 +68,7 @@ app.use((_req, res) => {
 
 app.listen(config.port, () => {
   console.log(
-    `\n🚀 PromptPro API running at http://localhost:${config.port}`
+    `\n🚀 PromptNax API running at http://localhost:${config.port}`
   );
 
   console.log(

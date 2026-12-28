@@ -1,4 +1,4 @@
-Write-Host "Starting PromptPro..." -ForegroundColor Cyan
+Write-Host "Starting PromptNax..." -ForegroundColor Cyan
 
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$PSScriptRoot\backend'; npm run dev"
 Start-Process powershell -ArgumentList "-NoExit", "-Command", "Set-Location '$PSScriptRoot\frontend'; npm run dev"

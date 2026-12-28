@@ -30,36 +30,7 @@ async function fetchWithRetry(url: string, init: globalThis.RequestInit): Promis
     }
   }
 
-  throw lastError instanceof Error ? lastError : new Error('Gemini image request failed.');
-}
-
-function findImageInResponse(value: unknown): { data: string; mimeType: string } | null {
-  if (!value || typeof value !== 'object') return null;
-  const object = value as Record<string, unknown>;
-
-  const directImage =
-    object.output_image ?? object.outputImage ??
-    (object.type === 'image' ? object : undefined);
-  if (directImage && typeof directImage === 'object') {
-    const image = directImage as Record<string, unknown>;
-    const data = image.data;
-    if (typeof data === 'string' && data) {
-      const mimeType =
-        (typeof image.mime_type === 'string' && image.mime_type) ||
-        (typeof image.mimeType === 'string' && image.mimeType) ||
-        'image/png';
-      return { data, mimeType };
-    }
-  }
-
-  for (const nested of Object.values(object)) {
-    if (typeof nested === 'object' && nested !== null) {
-      const result = findImageInResponse(nested);
-      if (result) return result;
-    }
-  }
-
-  return null;
+  throw lastError instanceof Error ? lastError : new Error('Image provider request failed.');
 }
 
 router.post('/generate', async (req: Request, res: ExpressResponse) => {
@@ -71,101 +42,83 @@ router.post('/generate', async (req: Request, res: ExpressResponse) => {
   if (prompt.length > 2000) {
     return res.status(400).json({ success: false, message: 'Please keep your prompt under 2000 characters.' });
   }
-  if (!config.isGeminiConfigured) {
+  if (config.imageProvider.toLowerCase() !== 'pollinations') {
     return res.status(503).json({
       success: false,
-      message: 'Google Gemini is not configured. Add GEMINI_API_KEY to backend/.env and restart the backend.',
-      code: 'GEMINI_NOT_CONFIGURED',
+      message: 'The configured image provider is not supported. Set IMAGE_PROVIDER=pollinations.',
+      code: 'IMAGE_PROVIDER_UNSUPPORTED',
     });
   }
 
   try {
-    const response = await fetchWithRetry('https://generativelanguage.googleapis.com/v1beta/interactions', {
-      method: 'POST',
-      headers: {
-        'x-goog-api-key': config.geminiApiKey,
-        'Content-Type': 'application/json',
-        'Api-Revision': '2026-05-20',
-      },
-      body: JSON.stringify({
-        model: config.geminiImageModel,
-        input: [{ type: 'text', text: prompt }],
-      }),
-    });
+    const baseUrl = config.pollinationsApiUrl.replace(/\/+$/, '');
+    const url = new URL(`${baseUrl}/${encodeURIComponent(prompt)}`);
+    url.searchParams.set('width', '1024');
+    url.searchParams.set('height', '1024');
+    url.searchParams.set('model', 'flux');
+    url.searchParams.set('nologo', 'true');
 
-    const responseText = await response.text();
-    let payload: unknown = null;
-    try {
-      payload = responseText ? JSON.parse(responseText) : null;
-    } catch {
-      payload = null;
+    const headers: Record<string, string> = { Accept: 'image/*' };
+    if (config.pollinationsApiKey) {
+      headers.Authorization = `Bearer ${config.pollinationsApiKey}`;
     }
+
+    const response = await fetchWithRetry(url.toString(), { headers });
 
     if (!response.ok) {
-      const errorPayload = payload as { error?: { message?: string; code?: number } } | null;
-      const providerMessage = errorPayload?.error?.message || responseText || 'Gemini image generation failed.';
-      if (response.status === 401 || response.status === 403 ||
-          /api[_ ]key|permission|unauth/i.test(providerMessage)) {
-        return res.status(401).json({
-          success: false,
-          message: 'Gemini rejected the API key or its permissions. Verify GEMINI_API_KEY in backend/.env.',
-          code: 'GEMINI_AUTH_ERROR',
-        });
-      }
-      if (response.status === 429 || /quota|rate limit|resource exhausted/i.test(providerMessage)) {
-        return res.status(429).json({
-          success: false,
-          message: 'Gemini image quota or rate limit reached. Please wait and try again.',
-          code: 'GEMINI_RATE_LIMIT',
-        });
-      }
-      if (response.status === 404 || /model.*not found|not supported/i.test(providerMessage)) {
+      if (response.status === 401 || response.status === 403) {
         return res.status(502).json({
           success: false,
-          message: `The configured Gemini image model (${config.geminiImageModel}) is unavailable to this API key or region.`,
-          code: 'GEMINI_IMAGE_MODEL_UNAVAILABLE',
+          message: 'The image provider rejected authentication. Check POLLINATIONS_API_KEY and restart the backend.',
+          code: 'IMAGE_PROVIDER_AUTH_ERROR',
         });
       }
-      return res.status(response.status === 503 || response.status === 502 ? 503 : 502).json({
-        success: false,
-        message: providerMessage,
-        code: 'GEMINI_API_ERROR',
-      });
-    }
-
-    const image = findImageInResponse(payload);
-    if (!image) {
+      if (response.status === 429) {
+        return res.status(429).json({
+          success: false,
+          message: 'The image provider rate limit was reached. Please wait and try again.',
+          code: 'IMAGE_PROVIDER_RATE_LIMIT',
+        });
+      }
       return res.status(502).json({
         success: false,
-        message: 'Gemini completed the request but did not return image data.',
-        code: 'GEMINI_NO_IMAGE',
+        message: 'The image provider could not generate the image. Please try again.',
+        code: 'IMAGE_PROVIDER_ERROR',
       });
     }
 
-    const bytes = Buffer.from(image.data, 'base64');
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.startsWith('image/')) {
+      return res.status(502).json({
+        success: false,
+        message: 'The image provider returned an invalid response.',
+        code: 'IMAGE_PROVIDER_INVALID_RESPONSE',
+      });
+    }
+
+    const bytes = Buffer.from(await response.arrayBuffer());
     if (!bytes.length) {
       return res.status(502).json({
         success: false,
-        message: 'Gemini returned empty image data.',
-        code: 'GEMINI_EMPTY_IMAGE',
+        message: 'The image provider returned empty image data.',
+        code: 'IMAGE_EMPTY',
       });
     }
     if (bytes.length > 15 * 1024 * 1024) {
       return res.status(502).json({
         success: false,
-        message: 'Gemini generated an image that is too large to process.',
-        code: 'GEMINI_IMAGE_TOO_LARGE',
+        message: 'The generated image is too large to process.',
+        code: 'IMAGE_TOO_LARGE',
       });
     }
 
-    const mimeType = image.mimeType.startsWith('image/') ? image.mimeType : 'image/png';
+    const mimeType = contentType.split(';')[0].trim();
     return res.json({
       success: true,
       image: `data:${mimeType};base64,${bytes.toString('base64')}`,
-      provider: 'gemini',
-      providerLabel: 'Google Gemini',
-      model: config.geminiImageModel,
-      message: 'Image generated successfully with Google Gemini.',
+      provider: 'pollinations',
+      providerLabel: 'Pollinations',
+      message: 'Image generated successfully.',
     });
   } catch (error) {
     const timedOut =
@@ -173,13 +126,13 @@ router.post('/generate', async (req: Request, res: ExpressResponse) => {
       (error.name === 'TimeoutError' ||
         error.message.toLowerCase().includes('timed out') ||
         error.message.toLowerCase().includes('timeout'));
-    console.error('Gemini image generation error:', error);
+    console.error('Pollinations image generation error:', error);
     return res.status(timedOut ? 504 : 503).json({
       success: false,
       message: timedOut
-        ? 'Gemini image generation timed out. Please try again.'
-        : 'Unable to reach Gemini for image generation. Please try again.',
-      code: timedOut ? 'GEMINI_TIMEOUT' : 'GEMINI_UNAVAILABLE',
+        ? 'Image generation timed out. Please try again.'
+        : 'Unable to reach the image provider. Please try again.',
+      code: timedOut ? 'IMAGE_TIMEOUT' : 'IMAGE_PROVIDER_UNAVAILABLE',
     });
   }
 });

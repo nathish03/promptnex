@@ -11,6 +11,16 @@ import {
 } from 'lucide-react';
 
 import type { ToolId } from '../types';
+import { AI_CATEGORIES } from './categories';
+
+export const AI_CATEGORY_IDS: ToolId[] = AI_CATEGORIES.map(
+  (category) => category.id
+);
+
+export const isAiCategoryId = (
+  id: string | undefined
+): id is ToolId =>
+  !!id && AI_CATEGORY_IDS.includes(id as ToolId);
 
 export interface ToolMeta {
   id: ToolId;

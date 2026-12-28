@@ -29,7 +29,7 @@ export const Footer: React.FC = () => {
               <li><Link to="/" className="hover:text-white transition">Home & AI Chat</Link></li>
               <li><Link to="/tools" className="hover:text-white transition">AI Tools Dashboard</Link></li>
               <li><Link to="/history" className="hover:text-white transition">Saved History</Link></li>
-              <li><Link to="/about" className="hover:text-white transition">About PromptPro</Link></li>
+              <li><Link to="/about" className="hover:text-white transition">About PromptNax</Link></li>
               <li><Link to="/contact" className="hover:text-white transition">Contact & FAQ</Link></li>
             </ul>
           </div>
@@ -54,7 +54,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="mt-10 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} PromptPro. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} PromptNax. All rights reserved.</p>
           <p>Built with React, TypeScript, Express & Google Gemini API.</p>
         </div>
       </div>

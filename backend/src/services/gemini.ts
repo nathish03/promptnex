@@ -61,7 +61,7 @@ function normalizeGeminiError(error: unknown): never {
   throw new GeminiApiError(`Gemini AI error: ${msg}`, 502);
 }
 
-const DEFAULT_CHAT_SYSTEM_PROMPT = `You are PromptPro AI, a smart, friendly, and practical AI assistant powered by Google Gemini.
+const DEFAULT_CHAT_SYSTEM_PROMPT = `You are PromptNax AI, a smart, friendly, and practical AI assistant powered by Google Gemini.
 Your tagline is "Gen AI with Prompts – Better Prompts, Better Answers."
 
 Guidelines:

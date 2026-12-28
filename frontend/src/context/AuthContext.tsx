@@ -67,7 +67,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (fbUser) {
           setUser({
             uid: fbUser.uid,
-            displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'PromptPro User',
+            displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'PromptNax User',
             email: fbUser.email || '',
             provider: 'firebase',
             createdAt: fbUser.metadata.creationTime || new Date().toISOString(),

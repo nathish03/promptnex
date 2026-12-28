@@ -5,12 +5,12 @@ interface ImageResponse {
   success: boolean;
   image?: string;
   seed?: number;
-  provider?: 'gemini';
+  provider?: 'pollinations';
   providerLabel?: string;
   message?: string;
 }
 
-type Provider = 'gemini';
+type Provider = 'pollinations';
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 
@@ -18,7 +18,7 @@ export default function ImageGenerator() {
   const [prompt, setPrompt] = useState('');
   const [image, setImage] = useState('');
   const [seed, setSeed] = useState<number | undefined>();
-  const [provider] = useState<Provider>('gemini');
+  const [provider] = useState<Provider>('pollinations');
   const [providerLabel, setProviderLabel] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -80,9 +80,9 @@ export default function ImageGenerator() {
   return (
     <div className="image-generator">
       <div className="image-heading">
-        <div className="image-kicker">GOOGLE GEMINI AI STUDIO</div>
+        <div className="image-kicker">AI IMAGE STUDIO</div>
         <h1><span>Imagine.</span> Create. Download.</h1>
-        <p>Generate images with Google Gemini AI through the secure backend.</p>
+        <p>Generate images through the secure backend image provider.</p>
       </div>
 
       <div className="image-layout">
@@ -94,7 +94,7 @@ export default function ImageGenerator() {
             value={provider}
             disabled
           >
-            <option value="gemini">Google Gemini</option>
+            <option value="pollinations">Pollinations</option>
           </select>
           <label htmlFor="image-prompt">Describe your image</label>
           <textarea

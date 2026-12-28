@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, Layers, Search, Sparkles } from 'lucide-react';
-import { AI_TOOLS, getToolById } from '../data/tools';
+import { AI_CATEGORY_IDS, AI_TOOLS, getToolById } from '../data/tools';
 import { ToolCard } from '../components/ToolCard';
 import { StatusBanner } from '../components/StatusBanner';
 import { fetchHealth } from '../lib/api';
 import { loadHistoryItems } from '../lib/storage';
 import { useAuth } from '../context/AuthContext';
+import { AI_CATEGORIES } from '../data/categories';
 import type { HealthStatus, HistoryItem } from '../types';
 
 export const ToolsPage: React.FC = () => {
@@ -31,6 +32,9 @@ export const ToolsPage: React.FC = () => {
   }, [user?.uid]);
 
   const categories = ['All', ...Array.from(new Set(AI_TOOLS.map((t) => t.category)))];
+  const registeredCategories = AI_CATEGORIES.filter((category) =>
+    AI_CATEGORY_IDS.includes(category.id)
+  );
 
   const filtered = AI_TOOLS.filter((tool) => {
     const matchesCat = category === 'All' || tool.category === category;
@@ -63,6 +67,22 @@ export const ToolsPage: React.FC = () => {
           <StatusBanner health={health} error={healthError} />
         </div>
       </div>
+
+      <section className="space-y-4">
+        <h2 className="text-xl font-bold text-white">AI Categories</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {registeredCategories.map((category) => (
+            <Link
+              key={category.id}
+              to={`/categories/${category.id}`}
+              className="glass-card rounded-2xl p-5 border border-white/10 hover:border-cyan-400/40 transition"
+            >
+              <h3 className="font-bold text-white">{category.title}</h3>
+              <p className="text-sm text-slate-400 mt-2">{category.description}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       {/* Filter Toolbar */}
       <div className="glass-card rounded-2xl p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">

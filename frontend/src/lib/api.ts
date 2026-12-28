@@ -26,7 +26,7 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
     });
   } catch {
     throw new ApiClientError(
-      'Unable to reach the PromptPro backend server. Make sure the backend is running on port 5000.',
+      'Unable to reach the PromptNax backend server. Make sure the backend is running on port 5000.',
       0,
       'NETWORK_ERROR'
     );
@@ -56,11 +56,13 @@ export async function fetchHealth(): Promise<HealthStatus> {
 }
 
 export async function sendChatMessage(
-  messages: Array<Pick<ChatMessage, 'role' | 'content'>>
+  messages: Array<Pick<ChatMessage, 'role' | 'content'>>,
+  signal?: AbortSignal
 ): Promise<{ reply: string; model: string; provider: string; timestamp: string }> {
   return requestJson('/api/chat', {
     method: 'POST',
     body: JSON.stringify({ messages }),
+    signal,
   });
 }
 

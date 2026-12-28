@@ -3,8 +3,10 @@ import {
   ArrowUp,
   Check,
   Copy,
+  Plus,
   RefreshCw,
   Sparkles,
+  Square,
   Trash2,
   User,
 } from 'lucide-react';
@@ -19,6 +21,7 @@ import { useAuth } from '../context/AuthContext';
 import type { ChatMessage } from '../types';
 import { SUGGESTED_PROMPTS } from '../data/tools';
 import { MarkdownView } from './MarkdownView';
+import { TypingResponse } from './TypingResponse';
 
 interface ChatWidgetProps {
   externalPrompt?: { text: string; nonce: number } | null;
@@ -30,15 +33,17 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ externalPrompt }) => {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [typingMessageId, setTypingMessageId] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     saveChatMessages(messages);
     if (messages.length > 0) {
       endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-  }, [messages]);
+  }, [messages, loading]);
 
   useEffect(() => {
     if (externalPrompt?.text) {
@@ -54,12 +59,13 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ externalPrompt }) => {
 
   const executeGeminiCall = async (historyForApi: ChatMessage[]) => {
     setLoading(true);
+    abortRef.current = new AbortController();
     try {
       const apiMessages = historyForApi
         .filter((m) => !m.isError)
         .map((m) => ({ role: m.role, content: m.content }));
 
-      const res = await sendChatMessage(apiMessages);
+      const res = await sendChatMessage(apiMessages, abortRef.current.signal);
 
       const assistantMsg: ChatMessage = {
         id: `a-${Date.now()}`,
@@ -70,6 +76,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ externalPrompt }) => {
       };
 
       setMessages((prev) => [...prev, assistantMsg]);
+      setTypingMessageId(assistantMsg.id);
 
       const lastUserMsg = [...historyForApi].reverse().find((m) => m.role === 'user');
       if (lastUserMsg) {
@@ -88,6 +95,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ externalPrompt }) => {
         ).catch(() => {});
       }
     } catch (error) {
+      if (abortRef.current?.signal.aborted) return;
       const message =
         error instanceof Error
           ? error.message
@@ -104,6 +112,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ externalPrompt }) => {
       ]);
     } finally {
       setLoading(false);
+      abortRef.current = null;
     }
   };
 
@@ -148,12 +157,21 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ externalPrompt }) => {
 
   const handleClear = () => {
     setMessages([]);
+    setTypingMessageId(null);
     clearChatMessages();
     setInput('');
     if (textareaRef.current) {
       textareaRef.current.style.height = 'auto';
       textareaRef.current.focus();
     }
+  };
+
+  const handleNewChat = () => {
+    handleClear();
+  };
+
+  const handleStop = () => {
+    abortRef.current?.abort();
   };
 
   const handleCopy = async (id: string, text: string) => {
@@ -193,6 +211,14 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ externalPrompt }) => {
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleNewChat}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-indigo-500/20 border border-white/10 transition cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">New Chat</span>
+            </button>
             {messages.length > 0 && (
               <>
                 <span className="hidden sm:inline text-[11px] text-slate-400">
@@ -245,13 +271,22 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ externalPrompt }) => {
                   ) : msg.isError ? (
                     <p className="text-sm leading-relaxed">{msg.content}</p>
                   ) : (
-                    <MarkdownView content={msg.content} />
+                    msg.id === typingMessageId ? (
+                      <TypingResponse
+                        key={msg.id}
+                        text={msg.content}
+                        className="promptpro-markdown"
+                        renderComplete={(text) => <MarkdownView content={text} />}
+                      />
+                    ) : (
+                      <MarkdownView content={msg.content} />
+                    )
                   )}
 
                   {msg.role === 'assistant' && (
                     <div className="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
                       <span className="text-[11px] text-slate-400">
-                        {msg.isError ? 'Action required' : `PromptPro • ${msg.model || 'Gemini AI'}`}
+                        {msg.isError ? 'Action required' : `PromptNax • ${msg.model || 'Gemini AI'}`}
                       </span>
                       <div className="flex items-center gap-1.5">
                         {!msg.isError && (
@@ -309,6 +344,14 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ externalPrompt }) => {
                     <span className="typing-dot" />
                   </div>
                   <span className="text-xs text-slate-300">Gemini AI is thinking...</span>
+                  <button
+                    type="button"
+                    onClick={handleStop}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium text-rose-200 hover:bg-rose-500/15 transition cursor-pointer"
+                  >
+                    <Square className="w-3 h-3" />
+                    Stop Generating
+                  </button>
                 </div>
               </div>
             )}

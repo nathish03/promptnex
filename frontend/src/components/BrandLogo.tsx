@@ -14,7 +14,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
   return (
     <div className="inline-flex items-center gap-2.5 select-none group">
-      {/* Original PromptPro geometric prism-chevron logo */}
+      {/* Original PromptNax geometric prism-chevron logo */}
       <div
         className={`${iconSize} relative shrink-0 rounded-xl bg-gradient-to-br from-violet-600 via-indigo-600 to-cyan-500 p-[1.5px] shadow-lg shadow-indigo-500/30 transition-transform duration-300 group-hover:scale-105`}
       >
@@ -59,7 +59,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
       <div className="flex flex-col leading-none">
         <span className={`font-display font-extrabold tracking-tight ${textSize} text-white`}>
-          Prompt<span className="gradient-text">Pro</span>
+          Prompt<span className="gradient-text">Nax</span>
         </span>
         {showTagline && (
           <span className="text-[10px] font-medium tracking-wider uppercase text-slate-400 mt-1">

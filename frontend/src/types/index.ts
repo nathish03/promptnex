@@ -5,7 +5,13 @@ export type ToolId =
   | 'prompt-improver'
   | 'interview-partner'
   | 'hostel-food-planner'
-  | 'image-generation';
+  | 'image-generation'
+  | 'full-stack-ai'
+  | 'generative-ai'
+  | 'data-science'
+  | 'data-analytics'
+  | 'digital-marketing'
+  | 'business-analytics';
 
 export interface ChatMessage {
   id: string;

@@ -49,7 +49,7 @@ export const LoginPage: React.FC = () => {
           </div>
           <h1 className="text-2xl font-extrabold text-white">Welcome Back</h1>
           <p className="text-sm text-slate-400">
-            Log in to access your PromptPro chats, tools, and saved history.
+            Log in to access your PromptNax chats, tools, and saved history.
           </p>
         </div>
 

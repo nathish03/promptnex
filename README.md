@@ -1,4 +1,4 @@
-# PromptPro
+# PromptNax
 
 > **Gen AI with Prompts – Better Prompts, Better Answers.**
 
@@ -14,7 +14,7 @@ A full-stack, modern AI SaaS platform powered by **Google Gemini AI**, combining
   4. **My Interview Practice Partner** — Role-specific questions, sample answers, self-practice prompts, answer improvement suggestions, and preparation tips.
   5. **Healthy Hostel Food Planner on a Small Budget** — Budget-constrained INR meal plan (breakfast, lunch, snacks, dinner), cost breakdown, nutrition highlights, and hostel-friendly prep tips.
 - **Authentication & History** — Email/password Sign Up & Login with validation and password visibility toggles. Automatically uses **Firebase Auth + Cloud Firestore** when configured, with seamless **Local Account & Local Storage** fallback.
-- **Premium Dark SaaS Design** — Dark navy theme, purple & electric-blue gradients, glassmorphism panels, custom PromptPro geometric logo, and responsive layouts across mobile, tablet, and desktop.
+- **Premium Dark SaaS Design** — Dark navy theme, purple & electric-blue gradients, glassmorphism panels, custom PromptNax geometric logo, and responsive layouts across mobile, tablet, and desktop.
 
 ## Tech Stack
 

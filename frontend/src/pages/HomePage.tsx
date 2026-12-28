@@ -49,7 +49,7 @@ export const HomePage: React.FC = () => {
           </h1>
 
           <p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Your ideas. Your prompts. Smarter answers. Experience the power of AI with PromptPro.
+            Your ideas. Your prompts. Smarter answers. Experience the power of AI with PromptNax.
           </p>
 
           <div className="flex justify-center pt-1">

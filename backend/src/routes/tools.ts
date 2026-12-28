@@ -10,6 +10,8 @@ import {
   interviewPartnerSchema,
   promptImproverSchema,
   tamilExplainerSchema,
+  aiCategorySchema,
+  buildAiCategoryPrompt,
   type ToolId,
   type ToolPromptBundle,
 } from '../prompts/toolPrompts.js';
@@ -47,6 +49,24 @@ function buildBundle(
       if (!parsed.success) return { error: 'Please enter a valid INR budget, food preferences, and hostel facilities.', details: parsed.error.flatten() };
       return { bundle: buildHostelFoodPrompt(parsed.data) };
     }
+    case 'full-stack-ai':
+    case 'generative-ai':
+    case 'data-science':
+    case 'data-analytics':
+    case 'digital-marketing':
+    case 'business-analytics': {
+      const parsed = aiCategorySchema.safeParse(body);
+      if (!parsed.success) return { error: 'Please complete the goal, details, audience, and language fields.', details: parsed.error.flatten() };
+      const labels: Record<string, string> = {
+        'full-stack-ai': 'Full Stack AI',
+        'generative-ai': 'Generative AI',
+        'data-science': 'Data Science',
+        'data-analytics': 'Data Analytics',
+        'digital-marketing': 'Digital Marketing',
+        'business-analytics': 'Business Analytics',
+      };
+      return { bundle: buildAiCategoryPrompt(labels[toolId], parsed.data) };
+    }
   }
 }
 
@@ -56,6 +76,12 @@ const VALID_TOOLS = new Set<ToolId>([
   'prompt-improver',
   'interview-partner',
   'hostel-food-planner',
+  'full-stack-ai',
+  'generative-ai',
+  'data-science',
+  'data-analytics',
+  'digital-marketing',
+  'business-analytics',
 ]);
 
 toolsRouter.post('/:toolId', async (req, res) => {
